@@ -1,0 +1,44 @@
+name: Signed ZN-M2 applications
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['package/honk/**', 'package/doona/**']
+permissions:
+  contents: read
+jobs:
+  apps:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gawk libncurses-dev rsync zstd
+          bash scripts/build-apps.sh
+      - name: Sign and verify application packages
+        env:
+          SIGNING_KEY: ${{ secrets.ZNM2_APK_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+          apk="$PWD/sdk/staging_dir/host/bin/apk"
+          mkdir keys
+          cp znm2-apps.pem keys/
+          cd apps
+          "$apk" adbsign --sign-key "$key" ./*.apk
+          "$apk" --keys-dir ../keys verify ./*.apk
+          "$apk" mkndx --sign-key "$key" -o packages.adb ./*.apk
+          cp ../znm2-apps.pem .
+          sha256sum *.apk packages.adb *.pem > SHA256SUMS
+      - name: Publish immutable versioned application snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apps-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" apps/* --target "$GITHUB_SHA" --prerelease --latest=false --title "ZN-M2 apps ${GITHUB_SHA:0:8}" --notes "PPE eBPF userspace packages. Install matching dependencies from the firmware build. Includes prerelease software."

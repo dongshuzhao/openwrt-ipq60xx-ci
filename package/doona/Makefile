@@ -1,11 +1,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=doona
-PKG_VERSION:=0.1.0_rc6
+DOONA_ASSET_VERSION:=0.1.0-rc.8
+PKG_VERSION:=0.1.0_rc8
 PKG_RELEASE:=1
-PKG_SOURCE:=doona-0.1.0-rc.6.tar.gz
-PKG_SOURCE_URL:=https://github.com/Zakkaus/doona/releases/download/v0.1.0-rc.6/
-PKG_HASH:=14e7858780719ee154bfe7a24b724178519477bd59e84e2b7d52efaba9d2bc27
+PKG_SOURCE:=doona-$(DOONA_ASSET_VERSION).tar.gz
+PKG_SOURCE_URL:=https://github.com/Zakkaus/doona/releases/download/v$(DOONA_ASSET_VERSION)/
+PKG_HASH:=73fcbcd7cfeb5c3e10e2cbf03b70911f8b3ae9bfbc37375d728ac770760f19dc
 PKG_LICENSE:=GPL-3.0-only
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 
@@ -30,7 +31,7 @@ endef
 
 define Package/doona/install
 	$(INSTALL_DIR) $(1)/usr/share/doona
-	$(CP) $(PKG_BUILD_DIR)/assets $(PKG_BUILD_DIR)/index.html $(1)/usr/share/doona/
+	$(CP) $(PKG_BUILD_DIR)/assets $(addprefix $(PKG_BUILD_DIR)/,index.html icons logo.svg manifest.webmanifest sw.js) $(1)/usr/share/doona/
 	$(INSTALL_DIR) $(1)/usr/share/licenses/doona
 	$(CP) $(PKG_BUILD_DIR)/LICENSE $(PKG_BUILD_DIR)/LICENSES $(PKG_BUILD_DIR)/NOTICE $(PKG_BUILD_DIR)/THIRD-PARTY-NOTICES.txt $(1)/usr/share/licenses/doona/
 endef

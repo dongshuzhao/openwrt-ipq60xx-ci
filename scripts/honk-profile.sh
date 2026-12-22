@@ -76,8 +76,9 @@ case "$command" in
   provenance)
     printf 'Honk: %s\nDoona: %s\nHonk asset SHA256: %s\n' \
       "$(sed -n 's/^HONK_ASSET_VERSION:=//p' "$package/Makefile")" \
-      "$(sed -n 's/^DOONA_ASSET_VERSION:=//p' "$package/Makefile")" \
+      "$(sed -n 's/^DOONA_ASSET_VERSION:=//p' "$root/package/doona/Makefile")" \
       "$(sed -n 's/^PKG_HASH:=//p' "$package/Makefile")"
+    printf 'Doona asset SHA256: %s\n' "$(sed -n 's/^PKG_HASH:=//p' "$root/package/doona/Makefile")"
     printf 'Honk config fragment SHA256: %s\n' "$(sha256sum "$fragment" | awk '{print $1}')"
     ;;
   *)

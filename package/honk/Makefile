@@ -7,12 +7,7 @@
 # buildroot provides. This package therefore installs the upstream prebuilt
 # static musl binary instead, pinned by SHA256.
 #
-# The upstream `full` variant embeds the eBPF object, the Clash API, the native
-# API and the doona dashboard, so `experimental.native_api.ui: 'embedded'`
-# works without any extra files. The `-stock` variant uses the system allocator
-# instead of jemalloc, which the upstream documentation recommends for small
-# devices where the RSS high-water mark matters more than throughput.
-#
+# Native API serves the separately packaged Doona directory.
 # The binary is fully static (no PT_INTERP), so this package deliberately does
 # not depend on libstdcpp: there is no musl or libc++ ABI coupling to the
 # OpenWrt tree it is installed into.
@@ -34,15 +29,14 @@ PKG_NAME:=honk
 # apk (OpenWrt 25.12) only understands the underscore pre-release suffix, so the
 # package version and the release tag are tracked separately: the asset name and
 # the release tag spell the pre-release with dashes, apk uses its own vocabulary.
-HONK_ASSET_VERSION:=0.1.0-beta.6
-DOONA_ASSET_VERSION:=0.1.0-rc.6
-PKG_VERSION:=0.1.0_beta6
-PKG_RELEASE:=3
+HONK_ASSET_VERSION:=0.1.0-beta.7
+PKG_VERSION:=0.1.0_beta7
+PKG_RELEASE:=1
 HONK_RELEASE_TAG:=v$(HONK_ASSET_VERSION)
 
 PKG_SOURCE:=honk-core-v$(HONK_ASSET_VERSION)-aarch64-unknown-linux-musl-stock-native-api.tar.gz
 PKG_SOURCE_URL:=https://github.com/daeuniverse/honk/releases/download/$(HONK_RELEASE_TAG)/
-PKG_HASH:=be9152ee2034be834200af2abb1bbc9616210d94b948eafa8680f77d87be88a7
+PKG_HASH:=ca14eb70689aa14c2928e1d7b73454b35005bc2f9581695e2062e3f0c4b5b4ef
 
 # honk's own build script passes the release tag, but this package installs the
 # prebuilt asset, so only the download URL and the package metadata matter.

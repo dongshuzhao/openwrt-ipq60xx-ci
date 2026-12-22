@@ -972,6 +972,19 @@ jobs:
           bash "$GITHUB_WORKSPACE/scripts/release-notes.sh" "$PROFILE_ID" "$release_dir" "$release_dir/BUILD-MANIFEST.txt" > "$release_dir/RELEASE.md"
           echo "FIRMWARE_PATH=${release_dir}" | tee -a "$GITHUB_ENV" "$GITHUB_OUTPUT"
 
+      - name: Collect optional packages and dependencies
+        if: steps.compile.outputs.status == 'success' && matrix.ebpf
+        run: bash scripts/collect-apks.sh "$OPENWRT_PATH"
+
+      - name: Upload optional packages
+        if: steps.compile.outputs.status == 'success' && matrix.ebpf
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: optional-apks-${{ env.PROFILE_ID }}
+          path: optional-apks/*
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload firmware artifact
         if: steps.compile.outputs.status == 'success' && (steps.build_flags.outputs.firmware_release == 'true' || github.event_name == 'workflow_dispatch' || matrix.ebpf)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
