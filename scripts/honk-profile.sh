@@ -46,7 +46,7 @@ case "$command" in
     require_line "$config" 'CONFIG_PACKAGE_honk=m'
     require_line "$config" 'CONFIG_PACKAGE_doona=m'
     for module in wireguard gre gre6 tun; do
-      grep -Eq "^CONFIG_PACKAGE_kmod-${module}=[ym]$" "$config" || fail "missing tunnel module $module"
+      require_line "$config" "CONFIG_PACKAGE_kmod-${module}=y"
     done
     require_line "$config" 'CONFIG_PACKAGE_bpftool-minimal=y'
     require_line "$config" 'CONFIG_PACKAGE_luci-theme-aurora=y'

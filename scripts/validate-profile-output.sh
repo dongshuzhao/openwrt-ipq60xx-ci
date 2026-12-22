@@ -18,7 +18,7 @@ validate_profile_manifest() {
       if grep -Eq '^(honk|doona) - ' "$manifest"; then
         echo 'Honk or Doona was included in the firmware' >&2; return 1
       fi
-      required+=(luci-theme-aurora firewall4)
+      required+=(luci-theme-aurora firewall4 kmod-wireguard kmod-gre kmod-gre6 kmod-tun)
       if grep -Eq '^(luci-(app|i18n)-homeproxy[^ ]*|sing-box[^ ]*) - ' "$manifest"; then
         echo 'Honk image contains a HomeProxy or sing-box package' >&2
         return 1
