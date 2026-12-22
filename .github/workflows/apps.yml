@@ -32,9 +32,9 @@ jobs:
           mkdir keys
           cp znm2-apps.pem keys/
           cd apps
-          "$apk" adbsign --sign-key "$key" ./*.apk
-          "$apk" --keys-dir ../keys verify ./*.apk
-          "$apk" mkndx --sign-key "$key" -o packages.adb ./*.apk
+          "$apk" adbsign --allow-untrusted --sign-key "$key" ./*.apk
+          "$apk" --keys-dir "$PWD/../keys" verify ./*.apk
+          "$apk" --keys-dir "$PWD/../keys" mkndx --sign-key "$key" -o packages.adb ./*.apk
           cp ../znm2-apps.pem .
           sha256sum *.apk packages.adb *.pem > SHA256SUMS
       - name: Publish immutable versioned application snapshot
