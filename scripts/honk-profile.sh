@@ -22,6 +22,8 @@ case "$command" in
     [ -s "$tree/.config" ] || fail 'missing base configuration'
     [ ! -e "$tree/package/honk" ] || fail 'Honk package path already exists'
     cp -a "$package" "$tree/package/honk"
+    [ ! -e "$tree/package/doona" ] || fail 'Doona package path already exists'
+    cp -a "$root/package/doona" "$tree/package/doona"
     # Kconfig assignments and their commented-out forms share the same key.
     awk '
       function key(line) {
@@ -41,7 +43,11 @@ case "$command" in
       require_line "$config" "CONFIG_KERNEL_${symbol}=y"
     done
     require_line "$config" '# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set'
-    require_line "$config" 'CONFIG_PACKAGE_honk=y'
+    require_line "$config" 'CONFIG_PACKAGE_honk=m'
+    require_line "$config" 'CONFIG_PACKAGE_doona=m'
+    for module in wireguard gre gre6 tun; do
+      grep -Eq "^CONFIG_PACKAGE_kmod-${module}=[ym]$" "$config" || fail "missing tunnel module $module"
+    done
     require_line "$config" 'CONFIG_PACKAGE_bpftool-minimal=y'
     require_line "$config" 'CONFIG_PACKAGE_luci-theme-aurora=y'
     if grep -Eq '^CONFIG_PACKAGE_(luci-(app|i18n)-homeproxy[^=]*|sing-box[^=]*)=[ym]$' "$config"; then

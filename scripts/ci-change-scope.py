@@ -119,7 +119,7 @@ def classify_paths(paths: list[str], metadata_only: frozenset[str] = frozenset()
                 affected.add(profile)
             else:
                 include(profile)
-        elif path.startswith("package/honk/") or path in (
+        elif path.startswith(("package/honk/", "package/doona/")) or path in (
             "configs/honk-ebpf.config",
             "scripts/honk-profile.sh",
         ):

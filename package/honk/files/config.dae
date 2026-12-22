@@ -119,7 +119,7 @@ experimental {
         listen: '0.0.0.0:9527'
         password_auth: true
         config_write: true
-        ui: 'embedded'
+        ui: '/usr/share/doona'
     }
     cache_file {
         enabled: true

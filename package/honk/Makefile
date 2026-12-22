@@ -40,9 +40,9 @@ PKG_VERSION:=0.1.0_beta6
 PKG_RELEASE:=2
 HONK_RELEASE_TAG:=v$(HONK_ASSET_VERSION)
 
-PKG_SOURCE:=honk-core-v$(HONK_ASSET_VERSION)-aarch64-unknown-linux-musl-stock-full.tar.gz
+PKG_SOURCE:=honk-core-v$(HONK_ASSET_VERSION)-aarch64-unknown-linux-musl-stock-native-api.tar.gz
 PKG_SOURCE_URL:=https://github.com/daeuniverse/honk/releases/download/$(HONK_RELEASE_TAG)/
-PKG_HASH:=d07e51a5c5c6b1cc734c096a48beb3c6a5e31816661047b8b49d3ac03a85dcc4
+PKG_HASH:=be9152ee2034be834200af2abb1bbc9616210d94b948eafa8680f77d87be88a7
 
 # honk's own build script passes the release tag, but this package installs the
 # prebuilt asset, so only the download URL and the package metadata matter.
@@ -56,7 +56,7 @@ define Package/honk
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=Web Servers/Proxies
-  TITLE:=eBPF transparent proxy engine with the embedded doona dashboard
+  TITLE:=eBPF transparent proxy engine with native API
   URL:=https://github.com/daeuniverse/honk
   LICENSE:=GPL-3.0-only
   # The datapath attaches TCX programs to the LAN and WAN devices, creates the
@@ -74,7 +74,7 @@ define Package/honk/description
  honk-core is an eBPF transparent proxy engine. The embedded eBPF object needs
  kernel BTF for CO-RE relocations, so the kernel of this image is built with
  CONFIG_DEBUG_INFO_BTF. This build serves the doona dashboard from the native
- API on port 9527.
+ API on port 9527 when the separate Doona package is installed.
 endef
 
 define Package/honk/conffiles
@@ -102,7 +102,6 @@ define Package/honk/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/honk-core $(1)/usr/bin/honk-core
 	$(INSTALL_DIR) $(1)/usr/share/licenses/honk
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/LICENSE $(1)/usr/share/licenses/honk/LICENSE
-	$(CP) $(PKG_BUILD_DIR)/doona $(PKG_BUILD_DIR)/doona-lite $(1)/usr/share/licenses/honk/
 	$(INSTALL_DIR) $(1)/usr/libexec $(1)/etc/nftables.d
 	$(INSTALL_BIN) $(PKG_DIR)/files/honk.status $(1)/usr/libexec/zn-m2-honk-status
 	$(INSTALL_DATA) $(PKG_DIR)/files/honk.nft $(1)/etc/nftables.d/30-zn-m2-honk.nft
