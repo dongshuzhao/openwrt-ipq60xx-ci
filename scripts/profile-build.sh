@@ -216,7 +216,7 @@ profile_main() {
       bash "$PROFILE_ROOT/scripts/zn-m2-luci-port-order.sh" "$tree"
       cp "$PROFILE_ROOT/$PROFILE_CONFIG" "$tree/.config"
       if [ "$SOFTWARE_POLICY" = aurora-honk ]; then
-        bash "$PROFILE_ROOT/scripts/honk-profile.sh" prepare "$tree"
+        bash "$PROFILE_ROOT/scripts/honk-profile.sh" prepare "$tree" "$ACCELERATION_POLICY"
       fi
       if [ -n "${CCACHE_DIR:-}" ]; then
         printf '\nCONFIG_CCACHE_DIR="%s"\n' "$CCACHE_DIR" >> "$tree/.config"

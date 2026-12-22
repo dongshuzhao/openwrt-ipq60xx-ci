@@ -486,7 +486,7 @@ jobs:
           dos2unix "$DIY_SCRIPT"
           chmod +x "$DIY_SCRIPT"
           if [[ "$HONK_VARIANT" == true ]]; then
-            bash scripts/honk-profile.sh prepare "$OPENWRT_PATH"
+            bash scripts/honk-profile.sh prepare "$OPENWRT_PATH" ppe
           fi
           cd "$OPENWRT_PATH"
           "$GITHUB_WORKSPACE/$DIY_SCRIPT"
@@ -531,8 +531,10 @@ jobs:
             grep -q '^CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y$' .config
             grep -q '^CONFIG_PACKAGE_sing-box=y$' .config
           fi
-          grep -q '^CONFIG_PACKAGE_luci-app-gecoosac=y$' .config
-          grep -q '^CONFIG_PACKAGE_gecoosac=y$' .config
+          if [[ "$HONK_VARIANT" != true ]]; then
+            grep -q '^CONFIG_PACKAGE_luci-app-gecoosac=y$' .config
+            grep -q '^CONFIG_PACKAGE_gecoosac=y$' .config
+          fi
           grep -q '^CONFIG_PACKAGE_kmod-tun=y$' .config
           grep -q '^CONFIG_PACKAGE_kmod-nft-queue=y$' .config
           grep -q '^CONFIG_PACKAGE_luci-app-wol=y$' .config
@@ -560,15 +562,17 @@ jobs:
           assert_config_absent 'CONFIG_PACKAGE_e2fsprogs=y'
           assert_config_absent 'CONFIG_PACKAGE_block-mount=y'
           assert_config_absent 'CONFIG_PACKAGE_automount=y'
-          grep -q '^CONFIG_PACKAGE_luci-app-upnp=y$' .config
-          grep -q '^CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y$' .config
-          grep -q '^CONFIG_PACKAGE_miniupnpd-nftables=y$' .config
-          grep -q '^CONFIG_PACKAGE_luci-app-zerotier=y$' .config
-          grep -q '^CONFIG_PACKAGE_luci-i18n-zerotier-zh-cn=y$' .config
-          grep -q '^CONFIG_PACKAGE_zerotier=y$' .config
-          grep -q '^CONFIG_PACKAGE_coremark=y$' .config
-          grep -q '^CONFIG_COREMARK_ENABLE_MULTITHREADING=y$' .config
-          grep -q '^CONFIG_COREMARK_NUMBER_OF_THREADS=4$' .config
+          if [[ "$HONK_VARIANT" != true ]]; then
+            grep -q '^CONFIG_PACKAGE_luci-app-upnp=y$' .config
+            grep -q '^CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y$' .config
+            grep -q '^CONFIG_PACKAGE_miniupnpd-nftables=y$' .config
+            grep -q '^CONFIG_PACKAGE_luci-app-zerotier=y$' .config
+            grep -q '^CONFIG_PACKAGE_luci-i18n-zerotier-zh-cn=y$' .config
+            grep -q '^CONFIG_PACKAGE_zerotier=y$' .config
+            grep -q '^CONFIG_PACKAGE_coremark=y$' .config
+            grep -q '^CONFIG_COREMARK_ENABLE_MULTITHREADING=y$' .config
+            grep -q '^CONFIG_COREMARK_NUMBER_OF_THREADS=4$' .config
+          fi
           make download -j"$(nproc)"
           # Only remove failed top-level downloads. Go modules live under
           # dl/go-mod-cache and contain many legitimate files smaller than 1KB.
@@ -747,13 +751,14 @@ jobs:
             if [[ "$HONK_VARIANT" == true ]]; then
               software=aurora-honk
             else
+              grep -q '^luci-app-gecoosac - ' "$package_manifest"
+              grep -q '^gecoosac - ' "$package_manifest"
               grep -q '^luci-i18n-homeproxy-zh-cn - ' "$package_manifest"
             fi
             validate_profile_manifest "$package_manifest" ppe "$software"
             for required_package in \
               apk-openssl \
               luci-app-wol luci-i18n-wol-zh-cn etherwake \
-              luci-app-gecoosac gecoosac \
               ppp ppp-mod-pppoe kmod-ppp kmod-pppoe; do
               grep -q "^${required_package} - " "$package_manifest"
             done
@@ -888,13 +893,15 @@ jobs:
           find openwrt/bin -type f -name '*.apk' -print0 |
           while IFS= read -r -d '' file; do
             case "${file##*/}" in
-              honk-*|doona-*|kmod-wireguard-*|kmod-gre-*|kmod-gre6-*|kmod-ipip-*|kmod-ip6-tunnel-*|kmod-sit-*|kmod-vxlan-*|kmod-geneve-*|kmod-xfrm-*|kmod-ipsec-*|kmod-ipsec4-*|kmod-ipsec6-*|kmod-ah4-*|kmod-ah6-*|kmod-esp4-*|kmod-esp6-*|kmod-ipcomp-*|kmod-ipcomp6-*|kmod-l2tp-*|kmod-l2tp-eth-*|kmod-l2tp-ip-*|kmod-pppol2tp-*|kmod-pptp-*|wireguard-tools-*|luci-proto-wireguard-*)
+              honk-*|doona-*|luci-app-honk-*|v2ray-geo*|iperf3-*|tcpdump-*|mtr-*|ethtool-*|openconnect-*|smartdns-*|kmod-sched-cake-*|kmod-wireguard-*|kmod-gre-*|kmod-gre6-*|kmod-ipip-*|kmod-ip6-tunnel-*|kmod-sit-*|kmod-vxlan-*|kmod-geneve-*|kmod-xfrm-*|kmod-ipsec-*|kmod-ipsec4-*|kmod-ipsec6-*|kmod-ah4-*|kmod-ah6-*|kmod-esp4-*|kmod-esp6-*|kmod-ipcomp-*|kmod-ipcomp6-*|kmod-l2tp-*|kmod-l2tp-eth-*|kmod-l2tp-ip-*|kmod-pppol2tp-*|kmod-pptp-*|wireguard-tools-*|luci-proto-wireguard-*)
                 cp "$file" optional-apks/
                 ;;
             esac
           done
           compgen -G 'optional-apks/honk-*.apk' >/dev/null
-          compgen -G 'optional-apks/doona-*.apk' >/dev/null
+          for pkg in doona luci-app-honk v2ray-geoip v2ray-geosite; do
+            compgen -G "optional-apks/$pkg-*.apk" >/dev/null || { echo "Missing $pkg APK"; exit 1; }
+          done
 
       - name: Upload optional packages
         if: steps.compile.outputs.status == 'success' && matrix.ebpf

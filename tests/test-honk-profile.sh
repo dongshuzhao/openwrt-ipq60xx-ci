@@ -34,7 +34,7 @@ CONFIG_PACKAGE_luci-theme-aurora=y
 CONFIG_KERNEL_DEBUG_INFO_REDUCED=y
 # CONFIG_KERNEL_DEBUG_INFO is not set
 CONFIG
-bash scripts/honk-profile.sh prepare "$tmp/tree"
+bash scripts/honk-profile.sh prepare "$tmp/tree" ppe
 bash scripts/honk-profile.sh config "$tmp/tree"
 cmp package/honk/Makefile "$tmp/tree/package/honk/Makefile"
 [ "$(grep -c 'DEBUG_INFO_REDUCED' "$tmp/tree/.config")" -eq 1 ]
@@ -66,8 +66,7 @@ mkdir -p "$kernel"
 for symbol in BPF BPF_SYSCALL BPF_JIT CGROUPS CGROUP_BPF DEBUG_INFO_BTF NET_SCHED NET_CLS_ACT NET_XGRESS NET_NS FUNCTION_TRACER DYNAMIC_FTRACE; do
   printf 'CONFIG_%s=y\n' "$symbol"
 done > "$kernel/.config"
-printf '__attribute__((section(".BTF"))) const char fixture[] = "fixture";\n' |
-  cc -x c -c -o "$kernel/vmlinux" -
+printf '.section .BTF,"a"\n.byte 1\n' | as -o "$kernel/vmlinux" -
 bash scripts/honk-profile.sh kernel "$tmp/tree"
 sed -i '/CONFIG_NET_XGRESS=y/d' "$kernel/.config"
 if bash scripts/honk-profile.sh kernel "$tmp/tree" 2>/dev/null; then
@@ -84,7 +83,7 @@ if bash scripts/honk-profile.sh kernel "$tmp/tree" 2>/dev/null; then
 fi
 
 source scripts/validate-profile-output.sh
-printf '%s - fixture\n' honk v2ray-geoip v2ray-geosite luci-theme-aurora firewall4 > "$tmp/manifest"
+printf '%s - fixture\n' ip-full kmod-sched-bpf kmod-veth kmod-nft-queue kmod-nft-tproxy kmod-wireguard kmod-gre kmod-gre6 kmod-tun luci-theme-aurora firewall4 > "$tmp/manifest"
 validate_profile_manifest "$tmp/manifest" ppe aurora-honk
 printf '%s - fixture\n' sing-box-tiny >> "$tmp/manifest"
 if validate_profile_manifest "$tmp/manifest" ppe aurora-honk 2>/dev/null; then

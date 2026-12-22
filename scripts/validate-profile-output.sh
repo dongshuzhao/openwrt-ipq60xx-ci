@@ -18,6 +18,13 @@ validate_profile_manifest() {
       if grep -Eq '^(honk|doona) - ' "$manifest"; then
         echo 'Honk or Doona was included in the firmware' >&2; return 1
       fi
+      if [[ $acceleration == ppe ]]; then
+        if grep -E '^(luci-(app|i18n)-(honk|gecoosac|upnp|zerotier|autoreboot|ttyd|passwall|openclash)[^ ]*|v2ray-geo[^ ]*|gecoosac|miniupnpd[^ ]*|zerotier|coremark|ttyd|iperf3|xray-core|gost) - ' "$manifest" >&2; then
+          echo 'Unexpected application in minimal PPE firmware' >&2
+          return 1
+        fi
+        required+=(ip-full kmod-sched-bpf kmod-veth kmod-nft-queue kmod-nft-tproxy)
+      fi
       required+=(luci-theme-aurora firewall4 kmod-wireguard kmod-gre kmod-gre6 kmod-tun)
       if grep -Eq '^(luci-(app|i18n)-homeproxy[^ ]*|sing-box[^ ]*) - ' "$manifest"; then
         echo 'Honk image contains a HomeProxy or sing-box package' >&2

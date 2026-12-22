@@ -111,6 +111,8 @@ def classify_paths(paths: list[str], metadata_only: frozenset[str] = frozenset()
                     include(profile)
                 else:
                     affected.add(profile)
+        elif path == "configs/ppe-minimal.config":
+            affected.add("ppe_ebpf")
         elif path in CONFIGS:
             include(CONFIGS[path])
         elif path in SOURCES:

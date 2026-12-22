@@ -24,6 +24,10 @@ case "$command" in
     cp -a "$package" "$tree/package/honk"
     [ ! -e "$tree/package/doona" ] || fail 'Doona package path already exists'
     cp -a "$root/package/doona" "$tree/package/doona"
+    if [[ ${3:-} == ppe ]]; then
+      cat "$fragment" "$root/configs/ppe-minimal.config" > "$tree/.ppe-fragment"
+      fragment="$tree/.ppe-fragment"
+    fi
     # Kconfig assignments and their commented-out forms share the same key.
     awk '
       function key(line) {
